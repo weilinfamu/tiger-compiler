@@ -7,12 +7,14 @@ docker-pull:
 	docker pull ipadsse302/tigerlabs_env:latest
 
 docker-run:
-	docker run -it --privileged -p 2222:22 \
-		-v $(shell pwd):/home/stu/tiger-compiler ipadsse302/tigerlabs_env:latest
+	docker run --platform linux/amd64 -it --privileged -p 2222:22 \
+		-v $(shell pwd):/home/stu/tiger-compiler ipadsse302/tigerlabs_env:latest \
+		bash -c "sudo service ssh restart 2>/dev/null || true && sudo usermod --password \$$(echo 123 | openssl passwd -1 -stdin) stu 2>/dev/null || true && su - stu"
 
 docker-run-backend:
-	docker run -dt --privileged -p 2222:22 \
-		-v $(shell pwd):/home/stu/tiger-compiler ipadsse302/tigerlabs_env:latest
+	docker run --platform linux/amd64 -dt --privileged -p 2222:22 \
+		-v $(shell pwd):/home/stu/tiger-compiler ipadsse302/tigerlabs_env:latest \
+		bash -c "sudo service ssh restart 2>/dev/null || true && sudo usermod --password \$$(echo 123 | openssl passwd -1 -stdin) stu 2>/dev/null || true && su - stu"
 
 transform:
 	find . \( -name "*.y" -o -name "*.lex" -o -name "*.cc" -o -name "*.tig" -o -name "*.h" -o -name "*.sh" -o -name "ref-0.txt" -o -name "ref-1.txt" -o -name "CMakeLists.txt" -o -name "*.in" \) | xargs -I % sh -c 'dos2unix -n % /tmp/tmp; mv -f /tmp/tmp %;' && find . \( -name "*.out" -o -name "*.lex" -o -name "*.cc" -o -name "*.tig" -o -name "*.h" -o -name "*.sh" -o -name "ref-0.txt" -o -name "ref-1.txt" -o -name "CMakeLists.txt" -o -name "*.in" \) | xargs -I % sh -c 'dos2unix  %;'
